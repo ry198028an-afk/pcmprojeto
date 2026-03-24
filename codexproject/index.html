@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="App mobile-first para abertura de ordem de servico industrial com foco em operadores e PCM."
+    />
+    <meta name="theme-color" content="#10212f" />
+    <title>PCM Flow Mobile</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-left"></div>
+    <div class="ambient ambient-right"></div>
+
+    <div class="app-shell">
+      <header class="hero-card">
+        <div class="hero-top">
+          <div class="brand-block">
+            <div class="brand-emblem" aria-hidden="true"></div>
+            <div>
+              <p class="eyebrow">PCM FLOW MOBILE</p>
+              <h1>Abertura de OS em segundos</h1>
+            </div>
+          </div>
+          <button type="button" id="saveDraftBtn" class="ghost-button">Salvar rascunho</button>
+        </div>
+
+        <p class="hero-text">
+          Uma experiencia mobile para operador industrial: menos burocracia na tela e mais
+          informacao util para o planejamento.
+        </p>
+
+        <div class="hero-kpis">
+          <article class="kpi-card">
+            <span>RS</span>
+            <strong id="rsCode">274238</strong>
+          </article>
+          <article class="kpi-card">
+            <span>Status</span>
+            <strong id="osStatusLabel">Rascunho</strong>
+          </article>
+          <article class="kpi-card">
+            <span>Pronto</span>
+            <strong id="readinessScore">0%</strong>
+          </article>
+        </div>
+
+        <div class="status-strip">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="draftState">Rascunho local ativo neste aparelho</span>
+        </div>
+      </header>
+
+      <main class="workspace-card">
+        <section class="smart-strip">
+          <div>
+            <p class="eyebrow">Fluxo inteligente</p>
+            <h2>Preencha por contexto, nao por codigo</h2>
+          </div>
+          <p class="smart-copy">
+            Os campos da tela legada continuam aqui, mas agora organizados na ordem em que o
+            operador realmente pensa no problema.
+          </p>
+        </section>
+
+        <nav class="step-tabs" aria-label="Etapas da abertura">
+          <button type="button" class="step-tab active" data-step-target="0">
+            <span>1</span> Essencial
+          </button>
+          <button type="button" class="step-tab" data-step-target="1">
+            <span>2</span> Ativo
+          </button>
+          <button type="button" class="step-tab" data-step-target="2">
+            <span>3</span> Classificar
+          </button>
+          <button type="button" class="step-tab" data-step-target="3">
+            <span>4</span> Revisar
+          </button>
+        </nav>
+
+        <form id="osForm" class="os-form" novalidate>
+          <input type="hidden" name="prioridadeTexto" id="prioridadeTexto" value="" />
+          <input type="hidden" name="atalhosFalha" id="atalhosFalha" value="" />
+          <input type="hidden" name="statusOS" id="statusOS" value="Rascunho" />
+          <input type="hidden" name="rs" id="rs" value="274238" />
+
+          <section class="panel active" data-step-panel="0">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Passo 1</p>
+                <h3>Descreva a necessidade</h3>
+              </div>
+              <span class="panel-badge">Foco no operador</span>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Solicitante</span>
+                <input
+                  class="text-input"
+                  type="text"
+                  name="solicitante"
+                  autocomplete="name"
+                  placeholder="Nome de quem esta abrindo a OS"
+                  required
+                />
+              </label>
+
+              <label class="field">
+                <span>Data e hora</span>
+                <input class="text-input" type="datetime-local" name="dataHora" id="dataHora" required />
+              </label>
+
+              <label class="field">
+                <span>Dt. geracao OS</span>
+                <input
+                  class="text-input"
+                  type="text"
+                  name="dtGeracao"
+                  id="dtGeracao"
+                  readonly
+                />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Servico solicitado</span>
+              <textarea
+                class="text-area"
+                name="servicoSolicitado"
+                id="servicoSolicitado"
+                rows="5"
+                placeholder="Descreva o sintoma, o impacto e o risco operacional."
+                required
+              ></textarea>
+            </label>
+
+            <div class="quick-actions">
+              <div class="quick-actions-head">
+                <div>
+                  <p class="eyebrow">Atalhos rapidos</p>
+                  <h4>Toque para montar a descricao</h4>
+                </div>
+                <button type="button" id="voiceBtn" class="secondary-button">Ditar relato</button>
+              </div>
+
+              <div class="chip-group" id="issueChipGroup">
+                <button
+                  type="button"
+                  class="chip"
+                  data-chip-label="Vazamento"
+                  data-chip-template="Vazamento identificado no ativo. Necessario avaliar a origem e evitar perda operacional."
+                >
+                  Vazamento
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-chip-label="Ruido anormal"
+                  data-chip-template="Ruido anormal percebido durante a operacao. Solicita-se inspecao mecanica."
+                >
+                  Ruido anormal
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-chip-label="Parada"
+                  data-chip-template="Equipamento com parada ou risco de parada. Necessaria atuacao prioritaria."
+                >
+                  Parada
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-chip-label="Falha eletrica"
+                  data-chip-template="Indicio de falha eletrica ou instrumentacao. Verificar sinais, painel e protecoes."
+                >
+                  Falha eletrica
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-chip-label="Inspecao"
+                  data-chip-template="Solicita-se inspecao do ativo para confirmar condicao operacional."
+                >
+                  Inspecao
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-chip-label="Seguranca"
+                  data-chip-template="Existe impacto potencial em seguranca. Avaliar liberacao e intervencao segura."
+                >
+                  Seguranca
+                </button>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>Complemento</span>
+              <input
+                class="text-input"
+                type="text"
+                name="complemento"
+                placeholder="Detalhe curto que ajude a equipe de manutencao"
+              />
+            </label>
+          </section>
+
+          <section class="panel" data-step-panel="1">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Passo 2</p>
+                <h3>Identifique o ativo</h3>
+              </div>
+              <span class="panel-badge">Base da tela antiga</span>
+            </div>
+
+            <label class="field">
+              <span>Equipamento</span>
+              <input
+                class="text-input"
+                type="text"
+                name="equipamento"
+                placeholder="Ex.: Bomba P-204 / Transportador T-11"
+                required
+              />
+            </label>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Codigo Servico</span>
+                <input class="text-input" type="text" name="codigoServico" placeholder="Opcional" />
+              </label>
+              <label class="field">
+                <span>MIS</span>
+                <input class="text-input" type="text" name="mis" placeholder="Identificacao MIS" />
+              </label>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Conjunto</span>
+                <input class="text-input" type="text" name="conjunto" placeholder="Conjunto principal" />
+              </label>
+              <label class="field">
+                <span>Subconjunto</span>
+                <input class="text-input" type="text" name="subConjunto" placeholder="Subconjunto do ativo" />
+              </label>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Setor</span>
+                <input class="text-input" type="text" name="setor" placeholder="Ex.: Recepcao, Moagem" required />
+              </label>
+              <label class="field">
+                <span>Area</span>
+                <input class="text-input" type="text" name="area" placeholder="Ex.: Linha 2" required />
+              </label>
+            </div>
+          </section>
+
+          <section class="panel" data-step-panel="2">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Passo 3</p>
+                <h3>Classifique para o PCM</h3>
+              </div>
+              <span class="panel-badge">Priorizacao clara</span>
+            </div>
+
+            <div class="field">
+              <span>Prioridade</span>
+              <div class="priority-group" id="priorityGroup" role="radiogroup" aria-label="Prioridade da OS">
+                <button type="button" class="priority-pill" data-priority="Baixa">Baixa</button>
+                <button type="button" class="priority-pill" data-priority="Media">Media</button>
+                <button type="button" class="priority-pill" data-priority="Alta">Alta</button>
+                <button type="button" class="priority-pill" data-priority="Critica">Critica</button>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Codigo Prioridade</span>
+                <input
+                  class="text-input"
+                  type="text"
+                  name="codigoPrioridade"
+                  placeholder="Ex.: P1, P2"
+                />
+              </label>
+              <label class="field">
+                <span>Tipo de atividade</span>
+                <select class="text-input" name="tipoAtividade">
+                  <option value="">Selecione</option>
+                  <option value="Corretiva">Corretiva</option>
+                  <option value="Preventiva">Preventiva</option>
+                  <option value="Inspecao">Inspecao</option>
+                  <option value="Lubrificacao">Lubrificacao</option>
+                  <option value="Melhoria">Melhoria</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Modalidade</span>
+                <select class="text-input" name="modalidade">
+                  <option value="">Selecione</option>
+                  <option value="Oficina mecanica">Oficina mecanica</option>
+                  <option value="Oficina eletrica">Oficina eletrica</option>
+                  <option value="Instrumentacao">Instrumentacao</option>
+                  <option value="Utilidades">Utilidades</option>
+                  <option value="Operacao">Operacao</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Conta gerencial</span>
+                <input class="text-input" type="text" name="contaGerencial" placeholder="Conta ou classe de custo" />
+              </label>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Centro de custo</span>
+                <input class="text-input" type="text" name="centroCusto" placeholder="Centro principal" />
+              </label>
+              <label class="field">
+                <span>Subcentro de custo</span>
+                <input class="text-input" type="text" name="subcentroCusto" placeholder="Subcentro" />
+              </label>
+            </div>
+          </section>
+
+          <section class="panel" data-step-panel="3">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Passo 4</p>
+                <h3>Revise e anexe evidencias</h3>
+              </div>
+              <span class="panel-badge">Pronto para envio</span>
+            </div>
+
+            <div class="upload-grid">
+              <label class="upload-card">
+                <input type="file" id="photoInput" name="fotos" accept="image/*" capture="environment" multiple />
+                <span class="upload-kicker">Camera</span>
+                <strong>Anexar fotos</strong>
+                <small id="photoCount">Nenhuma foto selecionada</small>
+              </label>
+
+              <label class="upload-card">
+                <input type="file" id="audioInput" name="audio" accept="audio/*" />
+                <span class="upload-kicker">Audio</span>
+                <strong>Anexar relato</strong>
+                <small id="audioCount">Nenhum audio selecionado</small>
+              </label>
+            </div>
+
+            <details class="legacy-details">
+              <summary>Campos completos para conferencia do planejamento</summary>
+              <div class="legacy-grid">
+                <div class="legacy-line">
+                  <span>Status da OS</span>
+                  <strong data-summary-field="statusOS">Rascunho</strong>
+                </div>
+                <div class="legacy-line">
+                  <span>RS</span>
+                  <strong data-summary-field="rs">274238</strong>
+                </div>
+                <div class="legacy-line">
+                  <span>Solicitante</span>
+                  <strong data-summary-field="solicitante">-</strong>
+                </div>
+                <div class="legacy-line">
+                  <span>Data e hora</span>
+                  <strong data-summary-field="dataHora">-</strong>
+                </div>
+                <div class="legacy-line">
+                  <span>Servico solicitado</span>
+                  <strong data-summary-field="servicoSolicitado">-</strong>
+                </div>
+                <div class="legacy-line">
+                  <span>Equipamento</span>
+                  <strong data-summary-field="equipamento">-</strong>
+                </div>
+                <div class="legacy-line">
+                  <span>MIS</span>
+                  <strong data-summary-field="mis">-</strong>
+                </div>
+                <div class="legacy-line">
+                  <span>Conjunto / Subconjunto</span>
+                  <strong data-summary-field="composicaoAtivo">-</strong>
+                </div>
+                <div class="legacy-line">
+                  <span>Setor / Area</span>
+                  <strong data-summary-field="localizacao">-</strong>
+                </div>
+                <div class="legacy-line">
+                  <span>Centro / Subcentro</span>
+                  <strong data-summary-field="centroResumo">-</strong>
+                </div>
+                <div class="legacy-line">
+                  <span>Tipo / Modalidade</span>
+                  <strong data-summary-field="classificacaoResumo">-</strong>
+                </div>
+                <div class="legacy-line">
+                  <span>Conta gerencial</span>
+                  <strong data-summary-field="contaGerencial">-</strong>
+                </div>
+              </div>
+            </details>
+
+            <section class="review-card">
+              <div>
+                <p class="eyebrow">Resumo inteligente</p>
+                <h4 id="summaryTitle">OS pronta para revisao final</h4>
+              </div>
+              <p id="summaryBody">
+                Complete os campos principais para gerar um resumo automatico com local, impacto e
+                prioridade.
+              </p>
+            </section>
+
+            <section class="history-card">
+              <div class="history-head">
+                <div>
+                  <p class="eyebrow">Historico local</p>
+                  <h4>Ultimas OS deste aparelho</h4>
+                </div>
+                <span class="history-badge" id="historyCount">0 registradas</span>
+              </div>
+              <div class="history-list" id="recentList">
+                <p class="history-empty">Nenhuma OS aberta ainda neste aparelho.</p>
+              </div>
+            </section>
+          </section>
+
+          <div class="action-bar">
+            <button type="button" id="prevBtn" class="nav-button muted">Voltar</button>
+            <button type="button" id="nextBtn" class="nav-button">Continuar</button>
+            <button type="submit" id="submitBtn" class="nav-button primary">Abrir OS</button>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
